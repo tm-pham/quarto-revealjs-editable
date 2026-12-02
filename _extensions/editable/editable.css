@@ -1978,6 +1978,21 @@ button.arrow-toolbar-smooth.active {
 .editable-notes-status {
   color: #b26a00;
 }
+.editable-notes-speaker {
+  margin-left: auto;
+  padding: 2px 10px;
+  border: 1px solid var(--editable-notes-border);
+  border-radius: 4px;
+  background: var(--editable-notes-text-bg);
+  color: var(--editable-notes-text-color);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.editable-notes-speaker:hover {
+  border-color: var(--editable-toolbar-notes-color);
+  color: var(--editable-toolbar-notes-color);
+}
 
 .editable-notes-text {
   flex: 1 1 auto;
@@ -2007,4 +2022,19 @@ button.arrow-toolbar-smooth.active {
 }
 .has-editable-toolbar.has-notes-pane .reveal {
   height: calc(100vh - 100px - var(--editable-notes-height)) !important;
+}
+
+/* Keep the reveal.js slide menu (which holds Speaker View) clear of the
+   top bar and the notes pane */
+.has-editable-toolbar .slide-menu-wrapper .slide-menu {
+  top: 100px;
+  bottom: 0;
+  height: auto;
+}
+.has-notes-pane .slide-menu-wrapper .slide-menu {
+  bottom: var(--editable-notes-height);
+  height: auto;
+}
+.has-notes-pane .reveal .slide-menu-button {
+  bottom: calc(var(--editable-notes-height) + 8px) !important;
 }
