@@ -58,6 +58,7 @@ npm run test:e2e
 | `modify-mode-table.qmd` | Pipe tables detectable in modify mode (move only) | #117 |
 | `modify-mode-diagrams.qmd` | Mermaid and Graphviz diagram chunks detectable in modify mode | #114 |
 | `modify-mode-equations.qmd` | Display equations (`$$...$$`) detectable in modify mode (move only) | #115 |
+| `speaker-notes.qmd` | Speaker notes pane: load, edit, create, remove `::: {.notes}` blocks | - |
 
 > **Important for contributors:** Every `.spec.js` file that uses a dedicated `.qmd` fixture must have a corresponding `quarto render` step in `run-tests.sh`. CI runs `run-tests.sh` before Playwright — if the render step is missing, all tests in that spec will fail with "Run quarto render ... first".
 

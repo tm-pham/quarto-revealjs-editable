@@ -4,6 +4,10 @@ All notable changes to the quarto-revealjs-editable extension will be documented
 
 ## [Unreleased]
 
+### Added
+
+- **Speaker notes editor** — click **Notes** in the menu bar (or press **N**) to open a PowerPoint-style notes pane below the slide. It shows the current slide's `::: {.notes}` block as raw Quarto markdown and follows you as you navigate; drag its top edge to resize. On save, each edited slide's notes block is rewritten in place, created if the slide had none, or removed if cleared. Edits are mirrored into the speaker view (**S**) immediately. Notes can be edited on slides that begin with a `## ` heading; the title slide and slides added in the current session are read-only in the pane.
+
 ## [9.0.0] - 2026-06-22
 
 ### Added

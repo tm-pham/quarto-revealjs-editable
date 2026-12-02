@@ -52,6 +52,7 @@ Once rendered, editable elements (whether activated via modify mode or pre-marke
 - Image controls panel: opacity, border radius, crop, flip H/V, replace image, reset
 - Arrow support with straight and curved (Bezier) arrows (requires [quarto-arrows](https://github.com/EmilHvitfeldt/quarto-arrows))
 - Shape support: add shapes from a picker and edit type, fill, stroke, and callout direction (requires [quarto-shapes](https://github.com/EmilHvitfeldt/quarto-shapes))
+- Speaker notes editor: edit each slide's notes in a pane below the slide and save them back to the `.qmd`
 - Brand color support via `_brand.yml`
 - Keyboard navigation for accessibility
 - Undo/Redo support

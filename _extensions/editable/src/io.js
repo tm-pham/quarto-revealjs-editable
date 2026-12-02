@@ -16,6 +16,7 @@ import {
   insertNewShapes,
 } from './serialization.js';
 import { ModifyModeClassifier } from './modify-mode.js';
+import { applyPendingNotes } from './notes.js';
 
 /**
  * Read the original QMD content from the injected global variable.
@@ -45,6 +46,9 @@ function getEditableFilename() {
 export function getTransformedQmd() {
   let content = readIndexQmd();
   if (!content) return "";
+
+  // Notes edits are keyed by original slide index, so apply them first
+  content = applyPendingNotes(content);
 
   const { text: contentWithSlides, slideLinePositions } = insertNewSlides(content);
   content = contentWithSlides;

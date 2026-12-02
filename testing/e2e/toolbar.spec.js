@@ -39,7 +39,7 @@ test.describe('Floating Toolbar', () => {
     expect(structure.hasRightZone).toBe(true);
     expect(structure.hasDefaultPanel).toBe(true);
     expect(structure.hasArrowPanel).toBe(true);
-    expect(structure.buttonCount).toBe(4); // save, copy, add (submenu), modify
+    expect(structure.buttonCount).toBe(5); // save, copy, add (submenu), modify, notes
     expect(structure.hasRole).toBe(true);
   });
 
@@ -56,7 +56,7 @@ test.describe('Floating Toolbar', () => {
       }));
     });
 
-    expect(buttons.length).toBe(4); // save, copy, add, modify
+    expect(buttons.length).toBe(5); // save, copy, add, modify, notes
 
     // Check for specific button classes
     const classNames = buttons.map(b => b.className);
@@ -64,6 +64,7 @@ test.describe('Floating Toolbar', () => {
     expect(classNames.some(c => c.includes('toolbar-copy'))).toBe(true);
     expect(classNames.some(c => c.includes('toolbar-add'))).toBe(true);
     expect(classNames.some(c => c.includes('toolbar-modify'))).toBe(true);
+    expect(classNames.some(c => c.includes('toolbar-notes'))).toBe(true);
   });
 
   test('Add button has submenu with Text and Slide options', async ({ page }) => {
