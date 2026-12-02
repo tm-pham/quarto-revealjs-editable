@@ -19791,11 +19791,13 @@ ${text}
     <div class="editable-notes-header">
       <span class="editable-notes-title">Speaker notes</span>
       <span class="editable-notes-status"></span>
+      <button type="button" class="editable-notes-speaker" title="Open speaker view (S)" aria-label="Open speaker view">Speaker view \u2197</button>
     </div>
     <textarea class="editable-notes-text" spellcheck="true" aria-label="Speaker notes for the current slide"></textarea>`;
     textarea = pane.querySelector("textarea");
     status = pane.querySelector(".editable-notes-status");
     textarea.addEventListener("input", onInput);
+    pane.querySelector(".editable-notes-speaker").addEventListener("click", openSpeakerView);
     ["keydown", "keyup", "keypress"].forEach(
       (ev) => textarea.addEventListener(ev, (e) => {
         e.stopPropagation();
@@ -19822,14 +19824,20 @@ ${text}
     document.body.appendChild(pane);
     Reveal.on("slidechanged", loadCurrentSlide);
   }
+  function openSpeakerView() {
+    const plugin = typeof Reveal !== "undefined" && Reveal.getPlugin && Reveal.getPlugin("notes");
+    if (plugin && plugin.open)
+      plugin.open();
+  }
   function setPaneHeight(px) {
     document.documentElement.style.setProperty("--editable-notes-height", `${Math.round(px)}px`);
   }
   function toggleNotesPane(force) {
     if (!pane)
       buildPane();
-    const open = typeof force === "boolean" ? force : !document.body.classList.contains("has-notes-pane");
-    document.body.classList.toggle("has-notes-pane", open);
+    const root2 = document.documentElement;
+    const open = typeof force === "boolean" ? force : !root2.classList.contains("has-notes-pane");
+    root2.classList.toggle("has-notes-pane", open);
     if (open)
       loadCurrentSlide();
     window.dispatchEvent(new Event("resize"));

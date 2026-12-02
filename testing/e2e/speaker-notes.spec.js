@@ -110,4 +110,38 @@ test.describe('Speaker notes editor', () => {
     const original = await page.evaluate(() => window._input_file);
     expect(qmd).toBe(original);
   });
+
+  test('Slides and the slide menu stay clear of the top bar and notes pane', async ({ page }) => {
+    await setup(page);
+    const rect = (sel) => page.evaluate((s) => {
+      const r = document.querySelector(s).getBoundingClientRect();
+      return { top: r.top, bottom: r.bottom };
+    }, sel);
+
+    // Menu header must not sit under the top bar
+    await page.evaluate(() => window.Reveal.getPlugin('menu').openMenu());
+    await page.waitForTimeout(400);
+    const bar = await rect('#editable-toolbar');
+    const menu = await rect('.slide-menu-wrapper .slide-menu');
+    expect(menu.top).toBeGreaterThanOrEqual(bar.bottom - 1);
+    await page.evaluate(() => window.Reveal.getPlugin('menu').closeMenu());
+
+    await page.click('.toolbar-notes');
+    await page.waitForTimeout(300);
+    const pane = await rect('.editable-notes-pane');
+    const reveal = await rect('.reveal');
+    const button = await rect('.slide-menu-button');
+    expect(reveal.bottom).toBeLessThanOrEqual(pane.top + 1);
+    expect(button.bottom).toBeLessThanOrEqual(pane.top);
+  });
+
+  test('Speaker view button opens the speaker view', async ({ page, context }) => {
+    await setup(page);
+    await page.click('.toolbar-notes');
+    const [popup] = await Promise.all([
+      context.waitForEvent('page'),
+      page.click('.editable-notes-speaker'),
+    ]);
+    expect(popup).toBeTruthy();
+  });
 });

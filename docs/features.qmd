@@ -145,7 +145,7 @@ When you save:
 - slides that had no notes get a new block at the end of the slide;
 - clearing the box removes the block.
 
-Changes also appear immediately in the speaker view (press **S**), so you can check how they read while presenting.
+Changes also appear immediately in the speaker view, so you can check how they read while presenting. Open it with the **Speaker view** button in the pane's header, by pressing **S**, or from the slide menu (the ☰ button stays visible above the pane).
 
 ::: {.callout-note}
 Notes can be edited on slides that start with a `## ` heading. The title slide and slides added with **Add → Slide** in the current session show a read-only pane. While the notes box has focus, arrow keys and Ctrl/Cmd+Z act on the text rather than on the slides; press **Escape** to leave the box.

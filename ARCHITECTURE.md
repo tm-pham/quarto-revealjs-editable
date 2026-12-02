@@ -191,6 +191,7 @@ The notes pane edits each slide's `::: {.notes}` block as raw markdown taken fro
 - `getTransformedQmd()` calls `applyPendingNotes()` **first**, before `insertNewSlides()`, because the keys refer to original slide positions.
 - `notes-qmd.js` has no DOM imports and is unit-tested: `findNotesBlock()` skips code fences and tracks nested fenced divs; `setNotesInChunk()` replaces, appends, or removes the block; `applyNotesEdits()` works per slide chunk via `splitIntoSlideChunks()`.
 - Edits are mirrored into the slide's `<aside class="notes">` so reveal.js speaker view shows them live.
+- `has-notes-pane` is set on `<html>` (same element as `has-editable-toolbar`) so combined layout rules can shrink `.reveal`, the slide menu and the menu button to fit between the top bar and the pane.
 - The textarea stops propagation of key events so reveal.js navigation and the extension's global undo handler don't act while typing.
 
 ### Brand Color Integration
