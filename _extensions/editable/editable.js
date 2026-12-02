@@ -14874,7 +14874,7 @@ ${escapeText(this.code(index, length))}
     const sel = window.getSelection();
     sel.removeAllRanges();
     sel.addRange(range);
-    const onInput = () => {
+    const onInput2 = () => {
       shapeEl.dataset.editableShapeTextDirty = "true";
     };
     const onKey = (ev) => {
@@ -14888,9 +14888,9 @@ ${escapeText(this.code(index, length))}
       content.classList.remove("shape-content-editing");
       content.removeEventListener("blur", finish);
       content.removeEventListener("keydown", onKey);
-      content.removeEventListener("input", onInput);
+      content.removeEventListener("input", onInput2);
     };
-    content.addEventListener("input", onInput);
+    content.addEventListener("input", onInput2);
     content.addEventListener("keydown", onKey);
     content.addEventListener("blur", finish);
   }
@@ -19612,6 +19612,232 @@ ${body}`;
       exitModifyMode();
   }
 
+  // src/notes-qmd.js
+  var NOTES_OPEN = /^:{3,}\s*(\{[^}]*?(?<![\w-])\.notes(?![\w-])[^}]*\}|notes)\s*:*\s*$/;
+  var DIV_OPEN = /^:{3,}\s*\S/;
+  var DIV_CLOSE = /^:{3,}\s*$/;
+  var CODE_FENCE = /^\s*(`{3,}|~{3,})/;
+  function findNotesBlock(chunk) {
+    const lines = chunk.split("\n");
+    let inCode = null;
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      const fence = line.match(CODE_FENCE);
+      if (fence) {
+        if (!inCode)
+          inCode = fence[1][0];
+        else if (fence[1][0] === inCode)
+          inCode = null;
+        continue;
+      }
+      if (inCode)
+        continue;
+      if (NOTES_OPEN.test(line)) {
+        let depth = 1;
+        let code = null;
+        for (let j = i + 1; j < lines.length; j++) {
+          const l = lines[j];
+          const f = l.match(CODE_FENCE);
+          if (f) {
+            if (!code)
+              code = f[1][0];
+            else if (f[1][0] === code)
+              code = null;
+            continue;
+          }
+          if (code)
+            continue;
+          if (DIV_CLOSE.test(l)) {
+            depth--;
+            if (depth === 0)
+              return { openLine: i, closeLine: j };
+          } else if (DIV_OPEN.test(l)) {
+            depth++;
+          }
+        }
+        return null;
+      }
+    }
+    return null;
+  }
+  function getNotesFromChunk(chunk) {
+    const block = findNotesBlock(chunk);
+    if (!block)
+      return "";
+    return chunk.split("\n").slice(block.openLine + 1, block.closeLine).join("\n");
+  }
+  function setNotesInChunk(chunk, notes) {
+    const text = notes.replace(/\s+$/, "");
+    const block = findNotesBlock(chunk);
+    const lines = chunk.split("\n");
+    if (block) {
+      if (text === "") {
+        let start = block.openLine;
+        if (start > 0 && lines[start - 1].trim() === "")
+          start--;
+        lines.splice(start, block.closeLine - start + 1);
+      } else {
+        lines.splice(block.openLine + 1, block.closeLine - block.openLine - 1, ...text.split("\n"));
+      }
+      return lines.join("\n");
+    }
+    if (text === "")
+      return chunk;
+    const trailing = chunk.match(/\s*$/)[0];
+    const body = chunk.slice(0, chunk.length - trailing.length);
+    const tail = trailing.includes("\n\n") ? trailing : "\n";
+    return `${body}
+
+::: {.notes}
+${text}
+:::${tail}`;
+  }
+  function applyNotesEdits(qmd, edits) {
+    if (!edits || edits.size === 0)
+      return qmd;
+    const chunks = splitIntoSlideChunks(qmd);
+    for (const [headingIdx, notes] of edits) {
+      const k = headingIdx + 1;
+      if (k < 1 || k >= chunks.length)
+        continue;
+      chunks[k] = setNotesInChunk(chunks[k], notes);
+    }
+    return chunks.join("");
+  }
+
+  // src/notes.js
+  var notesEdits = /* @__PURE__ */ new Map();
+  function applyPendingNotes(qmd) {
+    return applyNotesEdits(qmd, notesEdits);
+  }
+  function currentOriginalHeadingIndex() {
+    const slide = Reveal.getCurrentSlide();
+    if (!slide)
+      return null;
+    if (NewElementRegistry.newSlides.some((s) => s.element === slide))
+      return null;
+    const { h } = Reveal.getIndices();
+    const qmdIdx = getQmdHeadingIndex(h);
+    if (qmdIdx < 0)
+      return null;
+    return qmdIdx - NewElementRegistry.countNewSlidesBefore(qmdIdx);
+  }
+  function originalNotesFor(headingIdx) {
+    const chunks = splitIntoSlideChunks(window._input_file || "");
+    const chunk = chunks[headingIdx + 1];
+    return chunk === void 0 ? null : getNotesFromChunk(chunk);
+  }
+  var pane = null;
+  var textarea = null;
+  var status = null;
+  var activeIdx = null;
+  function escapeHtml(s) {
+    return s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  }
+  function updateSlideAside(text) {
+    const slide = Reveal.getCurrentSlide();
+    if (!slide)
+      return;
+    let aside = slide.querySelector(":scope > aside.notes");
+    if (!text.trim()) {
+      if (aside)
+        aside.remove();
+      return;
+    }
+    if (!aside) {
+      aside = document.createElement("aside");
+      aside.className = "notes";
+      slide.appendChild(aside);
+    }
+    aside.innerHTML = text.split(/\n\s*\n/).map((p) => `<p>${escapeHtml(p).replace(/\n/g, "<br>")}</p>`).join("");
+  }
+  function loadCurrentSlide() {
+    if (!pane)
+      return;
+    activeIdx = currentOriginalHeadingIndex();
+    const orig = activeIdx === null ? null : originalNotesFor(activeIdx);
+    if (activeIdx === null || orig === null) {
+      textarea.value = "";
+      textarea.disabled = true;
+      textarea.placeholder = 'Notes can only be edited on slides that start with a "## " heading in the .qmd (not the title slide or slides added in this session).';
+      status.textContent = "";
+      return;
+    }
+    textarea.disabled = false;
+    textarea.placeholder = "Click to add speaker notes (Quarto markdown)";
+    textarea.value = notesEdits.has(activeIdx) ? notesEdits.get(activeIdx) : orig;
+    status.textContent = notesEdits.has(activeIdx) ? "edited" : "";
+  }
+  function onInput() {
+    if (activeIdx === null)
+      return;
+    const orig = originalNotesFor(activeIdx);
+    if (textarea.value.replace(/\s+$/, "") === (orig || "").replace(/\s+$/, "")) {
+      notesEdits.delete(activeIdx);
+      status.textContent = "";
+    } else {
+      notesEdits.set(activeIdx, textarea.value);
+      status.textContent = "edited";
+    }
+    updateSlideAside(textarea.value);
+  }
+  function buildPane() {
+    pane = document.createElement("div");
+    pane.className = "editable-notes-pane";
+    pane.innerHTML = `
+    <div class="editable-notes-resize" title="Drag to resize"></div>
+    <div class="editable-notes-header">
+      <span class="editable-notes-title">Speaker notes</span>
+      <span class="editable-notes-status"></span>
+    </div>
+    <textarea class="editable-notes-text" spellcheck="true"></textarea>`;
+    textarea = pane.querySelector("textarea");
+    status = pane.querySelector(".editable-notes-status");
+    textarea.addEventListener("input", onInput);
+    ["keydown", "keyup", "keypress"].forEach(
+      (ev) => textarea.addEventListener(ev, (e) => {
+        e.stopPropagation();
+        if (e.key === "Escape")
+          textarea.blur();
+      })
+    );
+    const handle = pane.querySelector(".editable-notes-resize");
+    handle.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      handle.setPointerCapture(e.pointerId);
+      const move = (ev) => {
+        const h = Math.min(Math.max(window.innerHeight - ev.clientY, 80), window.innerHeight * 0.7);
+        setPaneHeight(h);
+      };
+      const up = () => {
+        handle.removeEventListener("pointermove", move);
+        handle.removeEventListener("pointerup", up);
+        window.dispatchEvent(new Event("resize"));
+      };
+      handle.addEventListener("pointermove", move);
+      handle.addEventListener("pointerup", up);
+    });
+    document.body.appendChild(pane);
+    Reveal.on("slidechanged", loadCurrentSlide);
+  }
+  function setPaneHeight(px) {
+    document.documentElement.style.setProperty("--editable-notes-height", `${Math.round(px)}px`);
+  }
+  function toggleNotesPane(force) {
+    if (!pane)
+      buildPane();
+    const open = typeof force === "boolean" ? force : !document.body.classList.contains("has-notes-pane");
+    document.body.classList.toggle("has-notes-pane", open);
+    if (open)
+      loadCurrentSlide();
+    window.dispatchEvent(new Event("resize"));
+  }
+  function setupNotesShortcut() {
+    if (typeof Reveal === "undefined" || !Reveal.addKeyBinding)
+      return;
+    Reveal.addKeyBinding({ keyCode: 78, key: "N", description: "Toggle speaker notes editor" }, () => toggleNotesPane());
+  }
+
   // src/io.js
   function readIndexQmd() {
     if (!window._input_file) {
@@ -19629,6 +19855,7 @@ ${body}`;
     let content = readIndexQmd();
     if (!content)
       return "";
+    content = applyPendingNotes(content);
     const { text: contentWithSlides, slideLinePositions } = insertNewSlides(content);
     content = contentWithSlides;
     content = insertNewDivs(content);
@@ -19776,6 +20003,15 @@ ${body}`;
     stacked: false,
     onClick: () => toggleModifyMode()
   });
+  ToolbarRegistry.register("notes", {
+    icon: "\u{1F5D2}\uFE0F",
+    label: "Notes",
+    title: "Show/hide the speaker notes editor (N)",
+    className: "toolbar-notes",
+    zone: "left",
+    stacked: false,
+    onClick: () => toggleNotesPane()
+  });
   window.Revealeditable = function() {
     return {
       id: "Revealeditable",
@@ -19797,6 +20033,7 @@ ${body}`;
           addSaveMenuButton();
           createFloatingToolbar();
           setupUndoRedoKeyboard();
+          setupNotesShortcut();
           document.addEventListener("click", (e) => {
             if (!isInsideActiveEditContext(e.target)) {
               setActiveImage(null);
@@ -19809,6 +20046,8 @@ ${body}`;
   };
   window.editable = {
     getTransformedQmd,
+    notesEdits,
+    toggleNotesPane,
     quillInstances,
     editableRegistry,
     ToolbarRegistry,

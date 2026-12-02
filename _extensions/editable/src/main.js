@@ -18,6 +18,7 @@ import { setActiveShape } from './shapes.js';
 import { getTransformedQmd, saveMovedElts, copyQmdToClipboard, readIndexQmd } from './io.js';
 import { toggleModifyMode, ModifyModeClassifier, enterModifyMode, exitModifyMode } from './modify-mode.js';
 import { addSaveMenuButton } from './menu.js';
+import { toggleNotesPane, setupNotesShortcut, notesEdits } from './notes.js';
 import {
   extractEditableEltDimensions,
   formatEditableEltStrings,
@@ -73,6 +74,16 @@ ToolbarRegistry.register("modify", {
   onClick: () => toggleModifyMode(),
 });
 
+ToolbarRegistry.register("notes", {
+  icon: "🗒️",
+  label: "Notes",
+  title: "Show/hide the speaker notes editor (N)",
+  className: "toolbar-notes",
+  zone: "left",
+  stacked: false,
+  onClick: () => toggleNotesPane(),
+});
+
 /**
  * Reveal.js plugin factory function.
  * Initializes editable elements when Reveal.js is ready.
@@ -100,6 +111,7 @@ window.Revealeditable = function () {
         addSaveMenuButton();
         createFloatingToolbar();
         setupUndoRedoKeyboard();
+        setupNotesShortcut();
 
         document.addEventListener("click", (e) => {
           if (!isInsideActiveEditContext(e.target)) {
@@ -115,6 +127,8 @@ window.Revealeditable = function () {
 // Expose internals for e2e testing under a single namespace to avoid global pollution
 window.editable = {
   getTransformedQmd,
+  notesEdits,
+  toggleNotesPane,
   quillInstances,
   editableRegistry,
   ToolbarRegistry,

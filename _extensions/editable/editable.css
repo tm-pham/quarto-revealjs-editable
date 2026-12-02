@@ -27,6 +27,7 @@
   --editable-toolbar-add-slide-color: #17a2b8;
   --editable-toolbar-add-color: #28a745;
   --editable-toolbar-modify-color: #fd7e14;
+  --editable-toolbar-notes-color: #6f42c1;
   --editable-modify-valid-shadow: 0 0 0 3px #28a745, 0 0 8px rgba(40, 167, 69, 0.5);
   --editable-modify-valid-hover-shadow: 0 0 0 4px #28a745, 0 0 16px rgba(40, 167, 69, 0.7);
   --editable-modify-warn-shadow: 0 0 0 3px #fd7e14, 0 0 8px rgba(253, 126, 20, 0.5);
@@ -381,6 +382,16 @@
 
 .editable-toolbar-button.toolbar-modify.active {
   outline: 2px solid var(--editable-toolbar-modify-color);
+  outline-offset: 2px;
+  opacity: 0.85;
+}
+
+.editable-toolbar-button.toolbar-notes {
+  background-color: var(--editable-toolbar-notes-color);
+}
+
+.has-notes-pane .editable-toolbar-button.toolbar-notes {
+  outline: 2px solid var(--editable-toolbar-notes-color);
   outline-offset: 2px;
   opacity: 0.85;
 }
@@ -1907,4 +1918,87 @@ button.arrow-toolbar-smooth.active {
   .editable-button {
     transition: none !important;
   }
+}
+
+/* ---------------------------------------------------------------------------
+   Speaker notes editor pane
+   --------------------------------------------------------------------------- */
+:root {
+  --editable-notes-height: 200px;
+}
+
+.editable-notes-pane {
+  display: none;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--editable-notes-height);
+  z-index: 1000;
+  background: #fafafa;
+  border-top: 1px solid #d0d0d0;
+  box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.06);
+  flex-direction: column;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.has-notes-pane .editable-notes-pane {
+  display: flex;
+}
+
+.editable-notes-resize {
+  height: 6px;
+  cursor: ns-resize;
+  flex: 0 0 auto;
+}
+.editable-notes-resize:hover {
+  background: rgba(0, 0, 0, 0.08);
+}
+
+.editable-notes-header {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  padding: 0 16px 4px;
+  font-size: 12px;
+  color: #666;
+  flex: 0 0 auto;
+}
+.editable-notes-title {
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.editable-notes-status {
+  color: #b26a00;
+}
+
+.editable-notes-text {
+  flex: 1 1 auto;
+  margin: 0 16px 12px;
+  padding: 8px 10px;
+  border: 1px solid #d0d0d0;
+  border-radius: 4px;
+  resize: none;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 14px;
+  line-height: 1.45;
+  background: #fff;
+  color: #222;
+}
+.editable-notes-text:focus {
+  outline: 2px solid #4a90d9;
+  outline-offset: -1px;
+}
+.editable-notes-text:disabled {
+  background: #f0f0f0;
+  color: #888;
+}
+
+/* Shrink the slide viewport to make room for the pane */
+.has-notes-pane .reveal {
+  height: calc(100vh - var(--editable-notes-height)) !important;
+}
+.has-editable-toolbar.has-notes-pane .reveal {
+  height: calc(100vh - 100px - var(--editable-notes-height)) !important;
 }
