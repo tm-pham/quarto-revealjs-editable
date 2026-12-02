@@ -1,0 +1,25 @@
+---
+title: "Speaker notes"
+---
+
+## Has notes
+
+Slide with existing notes
+
+::: {.notes}
+Original note.
+:::
+
+## No notes
+
+```
+::: {.notes}
+not a real notes block (inside code)
+:::
+```
+
+## Bare notes
+
+::: notes
+Bare syntax note.
+:::

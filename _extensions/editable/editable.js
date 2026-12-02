@@ -19784,13 +19784,15 @@ ${text}
   function buildPane() {
     pane = document.createElement("div");
     pane.className = "editable-notes-pane";
+    pane.setAttribute("role", "region");
+    pane.setAttribute("aria-label", "Speaker notes editor");
     pane.innerHTML = `
-    <div class="editable-notes-resize" title="Drag to resize"></div>
+    <div class="editable-notes-resize" title="Drag to resize" role="separator" aria-orientation="horizontal"></div>
     <div class="editable-notes-header">
       <span class="editable-notes-title">Speaker notes</span>
       <span class="editable-notes-status"></span>
     </div>
-    <textarea class="editable-notes-text" spellcheck="true"></textarea>`;
+    <textarea class="editable-notes-text" spellcheck="true" aria-label="Speaker notes for the current slide"></textarea>`;
     textarea = pane.querySelector("textarea");
     status = pane.querySelector(".editable-notes-status");
     textarea.addEventListener("input", onInput);

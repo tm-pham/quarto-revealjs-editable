@@ -1925,6 +1925,12 @@ button.arrow-toolbar-smooth.active {
    --------------------------------------------------------------------------- */
 :root {
   --editable-notes-height: 200px;
+  --editable-notes-bg: #fafafa;
+  --editable-notes-border: #d0d0d0;
+  --editable-notes-text-bg: #fff;
+  --editable-notes-text-color: #222;
+  --editable-notes-font: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --editable-notes-font-size: 14px;
 }
 
 .editable-notes-pane {
@@ -1935,8 +1941,8 @@ button.arrow-toolbar-smooth.active {
   bottom: 0;
   height: var(--editable-notes-height);
   z-index: 1000;
-  background: #fafafa;
-  border-top: 1px solid #d0d0d0;
+  background: var(--editable-notes-bg);
+  border-top: 1px solid var(--editable-notes-border);
   box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.06);
   flex-direction: column;
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -1977,14 +1983,14 @@ button.arrow-toolbar-smooth.active {
   flex: 1 1 auto;
   margin: 0 16px 12px;
   padding: 8px 10px;
-  border: 1px solid #d0d0d0;
+  border: 1px solid var(--editable-notes-border);
   border-radius: 4px;
   resize: none;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 14px;
+  font-family: var(--editable-notes-font);
+  font-size: var(--editable-notes-font-size);
   line-height: 1.45;
-  background: #fff;
-  color: #222;
+  background: var(--editable-notes-text-bg);
+  color: var(--editable-notes-text-color);
 }
 .editable-notes-text:focus {
   outline: 2px solid #4a90d9;

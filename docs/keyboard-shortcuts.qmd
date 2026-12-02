@@ -42,3 +42,10 @@ Editable elements support keyboard navigation for accessibility and efficient ed
 
 - All control buttons on editable elements are keyboard accessible
 - Text content editing (in edit mode) uses the browser's native undo, which is separate from the extension's undo stack
+
+## Speaker Notes
+
+| Key    | Action                                              |
+|--------|-----------------------------------------------------|
+| N      | Show or hide the speaker notes editor               |
+| Escape | Leave the notes box and return to slide navigation  |

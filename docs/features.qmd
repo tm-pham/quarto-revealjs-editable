@@ -12,6 +12,7 @@ A fixed menu bar appears at the top of the presentation with quick access to com
 | Save   | Save edits to file                                  |
 | Copy   | Copy QMD to clipboard                               |
 | Add    | Opens submenu with Text, Slide, Arrow, and Shape options |
+| Notes  | Show or hide the [speaker notes editor](#speaker-notes) below the slide |
 
 ## Adding New Elements
 
@@ -121,6 +122,34 @@ When you use a brand color, it saves using Quarto's brand shortcode syntax:
 ```
 
 This ensures your colors stay synchronized with your brand definition. Non-brand colors (from the custom picker) save as raw values.
+
+## Speaker Notes
+
+Click **Notes** in the menu bar (or press **N**) to open a notes pane below the slide, similar to the notes view in PowerPoint. The pane shows the current slide's speaker notes and updates as you move between slides. Drag its top edge to make it taller or shorter.
+
+Notes are edited as plain Quarto markdown, exactly as they appear in your `.qmd`:
+
+```markdown
+## Results
+
+Slide content
+
+::: {.notes}
+Start with the headline number, then walk through the figure.
+:::
+```
+
+When you save:
+
+- slides whose notes you changed have their `::: {.notes}` block rewritten in place (both `::: {.notes}` and `::: notes` are recognised, including nested divs);
+- slides that had no notes get a new block at the end of the slide;
+- clearing the box removes the block.
+
+Changes also appear immediately in the speaker view (press **S**), so you can check how they read while presenting.
+
+::: {.callout-note}
+Notes can be edited on slides that start with a `## ` heading. The title slide and slides added with **Add → Slide** in the current session show a read-only pane. While the notes box has focus, arrow keys and Ctrl/Cmd+Z act on the text rather than on the slides; press **Escape** to leave the box.
+:::
 
 ## Undo/Redo
 

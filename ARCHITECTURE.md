@@ -52,6 +52,8 @@ _extensions/editable/
     ├── modify-mode.js  # Modify mode: click-to-make-editable for plain images
     ├── modify-mode-positioned.js # Shared scaffolding for re-activating saved .absolute-positioned elements
     ├── toolbar.js      # Top bar toolbar
+    ├── notes.js        # Speaker notes editor pane (UI, slide mapping)
+    ├── notes-qmd.js    # Pure helpers: find/read/rewrite ::: {.notes} blocks
     └── main.js         # Plugin entry point
 ```
 
@@ -180,6 +182,16 @@ The toolbar has two zones:
 **Replace image:** stores only the filename in `state.src` (not a data URI); the element displays via a temporary data URI but the QMD receives the bare filename. `replaceEditableOccurrences` updates both the `](src)` and `{.absolute ...}` parts of the image markdown. Height is recalculated to match the new image's natural aspect ratio at the current width.
 
 **Crop mode:** toggled by the crop button; when active, the existing corner resize handles are intercepted via capture-phase `mousedown` listeners (using `stopImmediatePropagation`) so dragging adjusts the `cropTop/Right/Bottom/Left` insets instead of resizing the element. The container gets a `crop-mode` CSS class that changes the handle cursor.
+
+### Speaker Notes (`notes.js`, `notes-qmd.js`)
+
+The notes pane edits each slide's `::: {.notes}` block as raw markdown taken from `window._input_file`, so no HTML → markdown conversion is involved.
+
+- Edits are stored in `notesEdits: Map<originalHeadingIndex, string>`. The key is the QMD `##` heading index *before* any slides added this session (`getQmdHeadingIndex(h) - NewElementRegistry.countNewSlidesBefore(...)`), so adding slides does not shift it. Added slides and the title slide map to `null` and the pane is disabled.
+- `getTransformedQmd()` calls `applyPendingNotes()` **first**, before `insertNewSlides()`, because the keys refer to original slide positions.
+- `notes-qmd.js` has no DOM imports and is unit-tested: `findNotesBlock()` skips code fences and tracks nested fenced divs; `setNotesInChunk()` replaces, appends, or removes the block; `applyNotesEdits()` works per slide chunk via `splitIntoSlideChunks()`.
+- Edits are mirrored into the slide's `<aside class="notes">` so reveal.js speaker view shows them live.
+- The textarea stops propagation of key events so reveal.js navigation and the extension's global undo handler don't act while typing.
 
 ### Brand Color Integration
 
